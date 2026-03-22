@@ -1,5 +1,6 @@
 'use client'
 import { useAuth } from "@/context/AuthProvider";
+import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
 export default function AdminRegister() {
@@ -8,6 +9,7 @@ export default function AdminRegister() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const route = useRouter()
 
   const { register } = useAuth();
 
@@ -18,6 +20,7 @@ export default function AdminRegister() {
 
     try {
       await register(name, email, password,"admin");
+      route.push('/login')
     } catch (err) {
       setError(err.message || "Registration failed");
     } finally {

@@ -1,22 +1,31 @@
 import { NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
+import { jwtVerify } from "jose";
 
-export function middleware(request) {
-
+export async function middleware(request) {
   const token = request.cookies.get("token")?.value;
-
+  
   if (!token) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
   try {
-    jwt.verify(token, process.env.JWT_SECRET);
+    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+
+    const { payload } = await jwtVerify(token, secret);
+
+    // ✅ Optional: role check
+    if (payload.role !== "manager") {
+      return NextResponse.redirect(new URL("/unauthorized", request.url));
+    }
+
+    // ✅ Allow request
     return NextResponse.next();
   } catch (error) {
+    // ❌ Invalid token
     return NextResponse.redirect(new URL("/login", request.url));
   }
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*"]
+  matcher: ["/manager/:path*"], // protect all manager routes
 };

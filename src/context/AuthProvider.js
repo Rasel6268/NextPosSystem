@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { createContext, useContext, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { createContext, useContext, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 const AuthContext = createContext();
 
@@ -16,50 +16,51 @@ export function AuthProvider({ children }) {
 
   const checkUser = async () => {
     try {
-      const res = await fetch('/api/auth/me');
-     
+      const res = await fetch("/api/auth/me");
+
       if (res.ok) {
         const data = await res.json();
         setUser(data);
       }
     } catch (error) {
-      console.error('Auth check failed:', error);
+      console.error("Auth check failed:", error);
     } finally {
       setLoading(false);
     }
   };
 
   const login = async (email, password) => {
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
+      credentials: "include",
     });
 
     const data = await res.json();
-    console.log(data)
+    console.log(data);
 
     if (!res.ok) {
       throw new Error(data.error);
     }
 
     setUser(data.user);
-    
+
     // Redirect based on role
-    if (data.role === 'admin') {
-      router.push('/admin/dashboard');
-    } else if (data.role === 'manager') {
-      router.push('/manager/dashboard');
+    if (data.role === "admin") {
+      router.push("/admin/dashboard");
+    } else if (data.role === "manager") {
+      router.push("/manager/dashboard");
     } else {
-      router.push('/dashboard');
+      router.push("/dashboard");
     }
   };
 
-  const register = async (name, email, password,role) => {
-    const res = await fetch('/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password,role}),
+  const register = async (name, email, password, role) => {
+    const res = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password, role }),
     });
 
     const data = await res.json();
@@ -72,14 +73,17 @@ export function AuthProvider({ children }) {
     await login(email, password);
   };
 
-//   const logout = async () => {
-//     await fetch('/api/logout', { method: 'POST' });
-//     setUser(null);
-//     router.push('/login');
-//   };
+  const logout = async () => {
+    await fetch("/api/auth/logout", {
+    method: "POST",
+    credentials: "include",
+  });
+    setUser(null);
+    router.push("/login");
+  };
 
   return (
-    <AuthContext value={{ user, loading, login, register }}>
+    <AuthContext value={{ user, loading, login, register,logout }}>
       {children}
     </AuthContext>
   );
@@ -88,7 +92,7 @@ export function AuthProvider({ children }) {
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
+    throw new Error("useAuth must be used within AuthProvider");
   }
   return context;
 };

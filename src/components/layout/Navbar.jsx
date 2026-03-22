@@ -1,4 +1,5 @@
 "use client"
+import { useAuth } from "@/context/AuthProvider";
 import React, { useState, useEffect, useRef } from "react";
 import { 
   FiMenu, 
@@ -14,7 +15,7 @@ import {
 } from "react-icons/fi";
 import { MdDashboard } from "react-icons/md";
 
-export default function Navbar({ isCollapsed, setIsCollapsed, user = null }) {
+export default function Navbar({ isCollapsed, setIsCollapsed }) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -22,6 +23,7 @@ export default function Navbar({ isCollapsed, setIsCollapsed, user = null }) {
   
   const profileRef = useRef(null);
   const notificationsRef = useRef(null);
+  const {user,logout} = useAuth()
 
   // Mock user data
   const defaultUser = {
@@ -99,7 +101,7 @@ export default function Navbar({ isCollapsed, setIsCollapsed, user = null }) {
   // Handle logout
   const handleLogout = () => {
     // Add your logout logic here
-    console.log("Logging out...");
+    logout()
   };
 
   // Handle search
@@ -263,7 +265,7 @@ export default function Navbar({ isCollapsed, setIsCollapsed, user = null }) {
               className="flex items-center space-x-3 p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
               aria-label="User menu"
             >
-              <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 flex items-center justify-center text-white font-medium">
+              <div className="w-8 h-8 rounded-full bg-linear-to-r from-blue-500 to-blue-600 flex items-center justify-center text-white font-medium">
                 {currentUser.avatar ? (
                   <img src={currentUser.avatar} alt={currentUser.name} className="w-full h-full rounded-full object-cover" />
                 ) : (
